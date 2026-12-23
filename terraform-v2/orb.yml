@@ -5,10 +5,29 @@ executors:
   default:
     description: "Terraform executor"
     docker:
-      - image: us-docker.pkg.dev/pendo-artifact/pendo-artifact/terraform:latest
+      - image: &image us-docker.pkg.dev/pendo-artifact/pendo-artifact/terraform:latest
         auth:
             username: _json_key
             password: $GCR_JSON_KEY_FILE
+
+  gcp-auth:
+    description: "Terraform executor. Pulls the image with CircleCI OIDC instead of a key"
+    parameters:
+      service_account:
+        type: "string"
+        description: "Email of the GCP service account to pull the image as"
+      workload_identity_pool:
+        type: "string"
+        description: "Full pool name, projects/<project number>/locations/global/workloadIdentityPools/<pool ID>"
+      workload_identity_provider:
+        type: "string"
+        description: "ID of the provider in the pool"
+    docker:
+      - image: *image
+        gcp_auth:
+          oidc_service_account: << parameters.service_account >>
+          workload_identity_pool: << parameters.workload_identity_pool >>
+          workload_identity_provider: << parameters.workload_identity_provider >>
 
 aliases:
   parameters:
