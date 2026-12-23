@@ -26,6 +26,32 @@ It contains:
 - stable "ovo" provider with ovo_kafka_user resource (`source = "terraform.ovotech.org.uk/pe/ovo"`)
 - stable "aiven-kafka-users" provider with aiven-kafka-users_user resource that enables auto-rotation of credentials  (`source = "terraform.ovotech.org.uk/pe/aiven-kafka-users"`)
 
+`default` pulls the image with the key in `GCR_JSON_KEY_FILE`.
+
+### gcp-auth
+
+The same image as `default`, pulled with CircleCI OIDC and GCP workload identity
+federation instead of a key. The orb's own jobs use `default`, so use this one in
+your own jobs:
+
+```yaml
+jobs:
+  terraform_plan:
+    executor:
+      name: terraform/gcp-auth
+      service_account: image-puller@my-project.iam.gserviceaccount.com
+      workload_identity_pool: projects/123456789/locations/global/workloadIdentityPools/my-pool
+      workload_identity_provider: my-provider
+    steps:
+      - checkout
+      - terraform/plan:
+          path: tf
+```
+
+The service account needs `roles/artifactregistry.reader`, and the pool must allow
+the job to impersonate it. If access is bound to a context, every job that uses this
+executor needs that context. This only covers the image pull, not the credentials
+that terraform uses.
 
 ## Commands
 
