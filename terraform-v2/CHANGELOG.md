@@ -3,6 +3,9 @@ All notable changes to the orb will be documented in this file.
 Orbs are immutable, some orb versions with no significant changes are
 not listed
 
+## pendo/terraform-v2@2.7.0
+- Authenticate to GCP with CircleCI OIDC when the OIDC environment variables are set
+
 ## ovotech/terraform-v2@2.5.10
 - Add paramter `add_no_changes_comment` to exclude PR comments where there are no changes
 

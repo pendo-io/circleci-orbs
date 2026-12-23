@@ -41,6 +41,29 @@ You may optionally set GOOGLE_PROJECT_ID to the ID of the project
 running the cluster. If you have provided the project ID then you
 may set GOOGLE_COMPUTE_ZONE too — **you cannot set zone on its own**.
 
+### GCP authentication with OIDC
+
+Instead of a key, the orb can use CircleCI OIDC with GCP workload identity
+federation. It does this when all of these are set, typically in a context:
+
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_PROJECT_NUMBER` | Number of the project that has the workload identity pool |
+| `OIDC_WIP_ID` | Workload identity pool ID |
+| `OIDC_WIP_PROVIDER_ID` | Workload identity pool provider ID |
+| `OIDC_SERVICE_ACCOUNT_EMAIL` | Service account to impersonate |
+
+If any of them is missing, the orb uses GCLOUD_SERVICE_KEY. If both are set, OIDC is used.
+
+OIDC tokens last 1 hour. While a command runs, the orb writes a new token to
+`~/oidc_token` every 30 minutes with `circleci run oidc get`, and gcloud and the
+google provider read it when their access token expires.
+
+This doesn't extend an access token that the configuration passes around itself,
+such as `data.google_client_config` used as the `token` of the kubernetes or helm
+provider. That lasts up to 1 hour, with OIDC or a key. For longer applies, use an
+`exec` block with `gke-gcloud-auth-plugin`.
+
 If GITHUB_USERNAME and GITHUB_TOKEN environment variables are set,
 the `plan` command will add a comment on an open PR with the plan.
 
